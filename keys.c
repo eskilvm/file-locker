@@ -58,6 +58,6 @@ int main(void)
     derive_master_key(master, PASSWORD, "1234");
     derive_subkeys(enc_key, auth_key, master);
 
-    printf("success\n");
+    return 0;
 }
 
