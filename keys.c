@@ -22,7 +22,6 @@ int derive_master_key(unsigned char master[crypto_kdf_KEYBYTES], char password[]
     
     char hex[crypto_kdf_KEYBYTES * 2 + 1];
     sodium_bin2hex(hex, sizeof hex, master, crypto_kdf_KEYBYTES);
-    printf("masterkey is %s\n", hex);
     return 0;
 }
 
@@ -36,28 +35,27 @@ int derive_subkeys(unsigned char enc_key[32], unsigned char auth_key[32], unsign
    
     char hex_enc[32 * 2 + 1];
     sodium_bin2hex(hex_enc, sizeof hex_enc, enc_key, 32);
-    printf("enc key is %s\n", hex_enc);
     
     char hex_auth[32 * 2 + 1];
     sodium_bin2hex(hex_auth, sizeof hex_auth, auth_key, 32);
-    printf("auth key is %s\n", hex_auth);
-
+    return 0;
 }
 
-
-int main(void)
+/* generate encryption and authentication keys */
+int generate_keys(unsigned char *password, unsigned char *ID, unsigned char enc_key[32], unsigned char auth_key[32])
 {
     if (sodium_init() == -1)
     {
-        return 1;
+        return -1;
     }
 
     unsigned char master[crypto_kdf_KEYBYTES];
-    unsigned char enc_key[32], auth_key[32];
-
-    derive_master_key(master, PASSWORD, "1234");
+    
+    if (derive_master_key(master, password, ID) != 0)
+    {
+        return 1;
+    }
     derive_subkeys(enc_key, auth_key, master);
-
     return 0;
 }
 
