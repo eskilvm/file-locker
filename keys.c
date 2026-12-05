@@ -6,7 +6,7 @@
 #define KEY_LEN crypto_box_SEEDBYTES
 
 /* derives a master key based on password and id */
-int derive_master_key(unsigned char master[crypto_kdf_KEYBYTES], char password[], char id[])
+int derive_master_key(unsigned char master[crypto_kdf_KEYBYTES], const char *password, const char *id)
 {
     unsigned char salt[crypto_pwhash_SALTBYTES];
 
@@ -42,7 +42,7 @@ int derive_subkeys(unsigned char enc_key[32], unsigned char auth_key[32], unsign
 }
 
 /* generate encryption and authentication keys */
-int generate_keys(unsigned char *password, unsigned char *ID, unsigned char enc_key[32], unsigned char auth_key[32])
+int generate_keys(const char *password, const char *ID, unsigned char enc_key[32], unsigned char auth_key[32])
 {
     if (sodium_init() == -1)
     {
