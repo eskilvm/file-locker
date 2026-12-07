@@ -28,8 +28,6 @@ int derive_master_key(unsigned char master[crypto_kdf_KEYBYTES], const char *pas
 /* derives encryption key and authentication key based on master key */
 int derive_subkeys(unsigned char enc_key[32], unsigned char auth_key[32], unsigned char master[crypto_kdf_KEYBYTES])
 {
-    crypto_kdf_keygen(master);
-
     crypto_kdf_derive_from_key(enc_key, 32, 1, "keys____", master);
     crypto_kdf_derive_from_key(auth_key, 32, 2, "keys____", master);
    
