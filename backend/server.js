@@ -3,7 +3,17 @@ const app = express();
 
 // test route
 app.get('/', (request, response) => {
-        response.send('Hello, from server!');
+    response.send('Hello, from server!');
+});
+
+app.post('/upload', (req, res) => {
+    const id = req.body.id;
+    const authHash = request.body.authHash;
+    const fileBuffer = request.file.buffer;
+
+    // Save file here
+
+    res.json({ ok: true });
 });
 
 // Server setup
