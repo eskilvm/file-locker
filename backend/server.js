@@ -1,8 +1,11 @@
 const express = require('express');
+const cors = require('cors');
+
 const app = express();
+app.use(cors());
 
 // test route
-app.get('/', (request, response) => {
+app.get('/', (req, res) => {
     response.send('Hello, from server!');
 });
 
