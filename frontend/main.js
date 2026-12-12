@@ -26,21 +26,38 @@ function submit_files()
 
     let uuid = crypto.randomUUID();
     const worker = new Worker('crypto_worker.js');
-    worker.onmessage = (e) => encrypt_files(e.data, files);
+    worker.onmessage = (e) => encrypt_files(e.data, files, uuid);
     worker.postMessage({ type:'keygen', password: password.value, id: uuid});
 }
 
-async function encrypt_files(data, file)
+async function encrypt_files(data, file, id)
 {
     const enc_key = data["encKey"];
+    const auth_key = data["authKey"]
     const file_data = new Uint8Array(await file[0].arrayBuffer());
 
     const worker = new Worker('crypto_worker.js');
-    worker.onmessage = (e) => console.log("File encrypted", e.data);
+    worker.onmessage = (e) => upload_file(id, auth_key, e.data);
     worker.postMessage({
         type: 'encrypt',
         file_data: file_data,
         file_name: file[0].name,
         enc_key: enc_key
     });
+}
+
+async function upload_file(id, authKey, data)
+{
+    const form = new FormData();
+    console.log(`id is ${id}`);
+    console.log(`authHash is ${authKey}`);
+    form.append('id', id);
+    form.append('authHash', authKey);
+    form.append('file', new Blob([data.result]), data.target_name);
+
+    const response = await fetch('http://localhost:3000/upload', {
+        method: 'POST',
+        body: form
+    });
+    const json = await response.json();
 }
