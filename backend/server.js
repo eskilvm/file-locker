@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const fs = require('node:fs');
 
 const multer = require('multer') // For handling file transfer
 const upload = multer({ storage: multer.memoryStorage() });
@@ -21,11 +22,16 @@ app.post('/upload', upload.single('file'), (req, res) => {
     const id = req.body.id;
     const authHash = req.body.authHash;
     const fileBuffer = req.file.buffer;
+    const fileName = req.file.originalname;
 
-    console.log(id);
-    console.log(authHash);
-    console.log(fileBuffer);
     // Save file here
+    fs.writeFile(fileName, fileBuffer, err => {
+        if (err) {
+            console.log(err);
+        } else {
+            console.log("file write success");
+        }
+    })
 
     res.json({ ok: true });
 });

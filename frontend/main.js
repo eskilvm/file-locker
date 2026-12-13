@@ -49,8 +49,6 @@ async function encrypt_files(data, file, id)
 async function upload_file(id, authKey, data)
 {
     const form = new FormData();
-    console.log(`id is ${id}`);
-    console.log(`authHash is ${authKey}`);
     form.append('id', id);
     form.append('authHash', authKey);
     form.append('file', new Blob([data.result]), data.target_name);
