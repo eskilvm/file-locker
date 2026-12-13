@@ -25,7 +25,8 @@ app.post('/upload', upload.single('file'), (req, res) => {
     const fileName = req.file.originalname;
 
     // Save file here
-    fs.writeFile(fileName, fileBuffer, err => {
+    const uploadPath = path.resolve(__dirname, '../storage', `${id}.enc`);
+    fs.writeFile(uploadPath, fileBuffer, err => {
         if (err) {
             console.log(err);
         } else {
