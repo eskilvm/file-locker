@@ -2,3 +2,5 @@ emsdk/
 libsodium/
 node_modules
 storage/
+.env
+*.db
