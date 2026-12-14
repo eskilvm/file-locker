@@ -2,7 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const fs = require('node:fs');
-const database = require('better-sqlite3');
+const Database = require('better-sqlite3');
 const multer = require('multer'); // For handling file transfer
 
 const upload = multer({ storage: multer.memoryStorage() });
@@ -12,9 +12,9 @@ app.use(express.static(path.join(__dirname, '../frontend')));
 app.use(cors());
 
 // Database setup
-const db = new database('data.db');
+const db = new Database(path.join(__dirname, 'data.db'));
 const query = `
-    CREATE TABLE files (
+    CREATE TABLE IF NOT EXISTS files (
         id TEXT PRIMARY KEY,
         auth_hash TEXT NOT NULL,
         file_name TEXT NOT NULL,
@@ -24,10 +24,8 @@ const query = `
     )
 ` ;
 db.exec(query);
-
-
-//const insert = db.prepare('INSERT INTO files (id, auth_hash, file_name, stored_path, size) VALUES (@1, @2, @3, @4, @5)');
-
+// Database queries
+const insert = db.prepare('INSERT INTO files (id, auth_hash, file_name, stored_path, size) VALUES (?, ?, ?, ?, ?)');
 
 // test route
 app.get('/', (req, res) => {
@@ -57,13 +55,11 @@ app.post('/upload', upload.single('file'), (req, res) => {
     res.json({ ok: true });
 });
 
-async function update_db(id, authHash, originalname, storedPath, size) {
-    /*
-    await pool.query(
-        'INSERT INTO files (id, auth_hash, file_name, stored_path, size) VALUES ($1, $2, $3, $4, $5)',
-        [id, authHash, originalname, storedPath, size]
-    )
-    */
+async function update_db(id, authHash, fileName, storedPath, size) {
+    console.log("adding to db");
+
+    insert.run(id, authHash, fileName, storedPath, size);
+    db.close();
 }
 
 // Server setup
