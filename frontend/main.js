@@ -2,6 +2,7 @@ document.getElementById("submit_button").addEventListener("click", submit_files)
 
 let input_files = document.getElementById("input_files");
 let password = document.getElementById("password");
+let locker_id = document.getElementById("locker_id");
 
 function submit_files()
 {
@@ -28,6 +29,8 @@ function submit_files()
     const worker = new Worker('crypto_worker.js');
     worker.onmessage = (e) => encrypt_files(e.data, files, uuid);
     worker.postMessage({ type:'keygen', password: password.value, id: uuid});
+
+    locker_id.innerText = `Your locker ID: ${uuid}`;
 }
 
 async function encrypt_files(data, file, id)
