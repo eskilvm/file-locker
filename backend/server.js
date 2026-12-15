@@ -27,11 +27,6 @@ db.exec(query);
 // Database queries
 const insert = db.prepare('INSERT INTO files (id, auth_hash, file_name, stored_path, size) VALUES (?, ?, ?, ?, ?)');
 
-// test route
-app.get('/', (req, res) => {
-    res.send('Hello, from server!');
-});
-
 app.post('/upload', upload.single('file'), (req, res) => {
     console.log("file recieved");
 
