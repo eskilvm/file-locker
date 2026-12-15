@@ -1,3 +1,4 @@
+
 document.getElementById("submit_button").addEventListener("click", submit_files);
 
 let input_files = document.getElementById("input_files");
@@ -37,10 +38,12 @@ async function encrypt_files(data, file, id)
 {
     const enc_key = data["encKey"];
     const auth_key = data["authKey"]
+    const hash = await hash_auth_key(auth_key);
+    const auth_key_hash = Array.from(hash).map(b => b.toString(16).padStart(2, '0')).join('');
     const file_data = new Uint8Array(await file[0].arrayBuffer());
 
     const worker = new Worker('crypto_worker.js');
-    worker.onmessage = (e) => upload_file(id, auth_key, e.data);
+    worker.onmessage = (e) => upload_file(id, auth_key_hash, e.data);
     worker.postMessage({
         type: 'encrypt',
         file_data: file_data,
@@ -49,11 +52,11 @@ async function encrypt_files(data, file, id)
     });
 }
 
-async function upload_file(id, authKey, data)
+async function upload_file(id, auth_key_hash, data)
 {
     const form = new FormData();
     form.append('id', id);
-    form.append('authHash', authKey);
+    form.append('authHash', auth_key_hash);
     form.append('file', new Blob([data.result]), data.target_name);
 
     const response = await fetch('http://localhost:3000/upload', {
@@ -61,4 +64,10 @@ async function upload_file(id, authKey, data)
         body: form
     });
     const json = await response.json();
+}
+
+async function hash_auth_key(auth_key)
+{
+    const digest = await crypto.subtle.digest('SHA-256', auth_key);
+    return new Uint8Array(digest); 
 }
