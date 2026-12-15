@@ -18,14 +18,13 @@ const query = `
         id TEXT PRIMARY KEY,
         auth_hash TEXT NOT NULL,
         file_name TEXT NOT NULL,
-        stored_path TEXT NOT NULL,
         size BIGINT NOT NULL,
         created_at TIMESTAMPZ NOT NULL DEFAULT ${Date.now()}
     )
 ` ;
 db.exec(query);
 // Database queries
-const insert = db.prepare('INSERT INTO files (id, auth_hash, file_name, stored_path, size) VALUES (?, ?, ?, ?, ?)');
+const insert = db.prepare('INSERT INTO files (id, auth_hash, file_name, size) VALUES (?, ?, ?, ?)');
 
 app.post('/upload', upload.single('file'), (req, res) => {
     console.log("file recieved");
@@ -33,27 +32,27 @@ app.post('/upload', upload.single('file'), (req, res) => {
     const id = req.body.id;
     const authHash = req.body.authHash;
     const fileBuffer = req.file.buffer;
-    const originalname = req.file.originalname;
+    const fileName = id + ".enc";
     const size = req.file.size
 
     // Save file here
-    const storedPath = path.resolve(__dirname, '../storage', `${id}.enc`);
-    fs.writeFile(storedPath, fileBuffer, err => {
+    const filePath = path.resolve(__dirname, '../storage', `${fileName}`);
+    fs.writeFile(filePath, fileBuffer, err => {
         if (err) {
             console.log(err);
         } else {
             console.log("file write success");
-            update_db(id, authHash, originalname, storedPath, size)
+            update_db(id, authHash, fileName, size)
         }
     })
 
     res.json({ ok: true });
 });
 
-async function update_db(id, authHash, fileName, storedPath, size) {
+async function update_db(id, authHash, fileName, size) {
     console.log("adding to db");
 
-    insert.run(id, authHash, fileName, storedPath, size);
+    insert.run(id, authHash, fileName, size);
     db.close();
 }
 
