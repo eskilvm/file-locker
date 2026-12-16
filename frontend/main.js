@@ -36,12 +36,24 @@ function submit_files()
 
 async function encrypt_files(data, file, id)
 {
+    // Set variables
     const enc_key = data["encKey"];
     const auth_key = data["authKey"]
     const hash = await hash_auth_key(auth_key);
     const auth_key_hash = Array.from(hash).map(b => b.toString(16).padStart(2, '0')).join('');
+
+    // Prepend file name to file data
+    const file_name = new TextEncoder().encode(file.name);
     const file_data = new Uint8Array(await file[0].arrayBuffer());
 
+    const combined = new Uint8Array(4 + file_name.length + file_data.length);
+    const view = new DataView(combined.buffer);
+    view.setUint32(0, file_name.length);
+
+    combined.set(file_name, 4);
+    combined.set(file_data, 4 + file_name.length);
+
+    // Handle web workers 
     const worker = new Worker('crypto_worker.js');
     worker.onmessage = (e) => upload_file(id, auth_key_hash, e.data);
     worker.postMessage({
