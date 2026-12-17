@@ -7,6 +7,7 @@ let password = document.getElementById("password");
 let locker_id = document.getElementById("locker_id");
 let id_input = document.getElementById("id_input");
 let password_input = document.getElementById("password_input");
+let download_area = document.getElementById("download_area");
 
 function submit_files()
 {
@@ -150,6 +151,8 @@ function save_file(data)
     const a = document.createElement('a');
     a.href = url;
     a.download = file_name;
-    a.click();
-    URL.revokeObjectURL(url);
+    a.text = file_name;
+
+    download_area.innerHTML="";
+    download_area.appendChild(a);
 }
