@@ -10,6 +10,7 @@ const app = express();
 
 app.use(express.static(path.join(__dirname, '../frontend')));
 app.use(cors());
+app.use(express.json());
 
 // Database setup
 const db = new Database(path.join(__dirname, 'data.db'));
@@ -25,6 +26,7 @@ const query = `
 db.exec(query);
 // Database queries
 const insert = db.prepare('INSERT INTO files (id, auth_hash, file_name, size) VALUES (?, ?, ?, ?)');
+const find = db.prepare('SELECT auth_hash FROM files WHERE id = ?')
 
 app.post('/upload', upload.single('file'), (req, res) => {
     console.log("file recieved");
@@ -49,11 +51,28 @@ app.post('/upload', upload.single('file'), (req, res) => {
     res.json({ ok: true });
 });
 
+app.post('/download', (req, res) => {
+    console.log("download request recieved")
+    const id = req.body.id;
+    const authHash = req.body.authHash;
+    
+    row = find.get(id);
+    console.log(row);
+    console.log("row.authhash: ", row.auth_hash);
+    console.log("authhash: ", authHash);
+    if (row.auth_hash !== authHash) {
+        console.log("Invalid query");
+        return;
+    }
+
+    res.sendFile(path.join(__dirname, '../storage/', `${id}.enc`));7
+    return;
+})
+
 async function update_db(id, authHash, fileName, size) {
     console.log("adding to db");
 
     insert.run(id, authHash, fileName, size);
-    db.close();
 }
 
 // Server setup

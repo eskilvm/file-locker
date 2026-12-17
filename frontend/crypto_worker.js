@@ -45,6 +45,30 @@ self.onmessage = async (e) => {
         Module._free(keyPtr);
     
         self.postMessage({ type: 'encrypt', ret, result, target_name: file_name + '.enc' });
+    } 
+    else if (e.data.type === 'decrypt')
+    {
+        const { file_data, enc_key} = e.data;
+
+        const decrypt = Module.cwrap('decrypt', 'number', ['string', 'string', 'number']);
+
+        const keyPtr = Module._malloc(32);
+        Module.HEAPU8.set(enc_key, keyPtr);
+        
+        Module.FS.writeFile('input.bin', file_data);
+        const ret = decrypt('input.bin', 'output.bin', keyPtr);
+        
+        let result = null;
+        if (ret === 0)
+        {
+            result = Module.FS.readFile('output.bin');
+        }
+    
+        Module.FS.unlink('input.bin');
+        Module.FS.unlink('output.bin');
+        Module._free(keyPtr);
+    
+        self.postMessage({ type: 'decrypt', ret, result });
     }
 
 
