@@ -4,14 +4,22 @@ const path = require('path');
 const fs = require('node:fs');
 const Database = require('better-sqlite3');
 const multer = require('multer'); // For handling file transfer
+const rateLimit = require('express-rate-limit');
 
 const maxFileSize = 101 * 1024 * 1024;
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: maxFileSize} });
 const app = express();
 
+
+const limiter = rateLimit({
+    windowMs: 60 * 1000, // 1 minute window
+    limit: 6
+});
+
 app.use(express.static(path.join(__dirname, '../frontend')));
 app.use(cors());
 app.use(express.json());
+app.use(['/upload', '/download'], limiter);
 
 // Database setup
 const db = new Database(path.join(__dirname, 'data.db'));
