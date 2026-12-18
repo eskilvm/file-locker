@@ -16,13 +16,19 @@ function submit_files()
     const files = input_files.files;
     if (files.length === 0)
     {
-        upload_error.innerText="No files submitted";
+        upload_error.innerText= "No files submitted";
         return;
     }
 
     if (!password.value)
     {
-        upload_error.innerText="Password is requried to upload";
+        upload_error.innerText= "Password is requried to upload";
+        return;
+    }
+
+    if (password.value.length < 8)
+    {
+        upload_error.innerText = "Password should be 8 characters or more";
         return;
     }
 
@@ -90,7 +96,7 @@ async function hash_auth_key(auth_key)
 
 function fetch_file()
 {
-    if (!password.value || !id.value)
+    if (!password.value || !id_input.value)
     {
         download_error.innerText = "Fetching failed. Ensure that ID and password are correct";
         return;
@@ -120,7 +126,6 @@ async function download_file(keys, id)
     if (!response.ok)
     {
         download_error.innerText = "Fetching failed. Ensure that ID and password are correct";
-        console.log("Download failed", response.status);
         return;
     }
 
