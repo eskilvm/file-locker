@@ -35,7 +35,13 @@ app.post('/upload', upload.single('file'), (req, res) => {
     const authHash = req.body.authHash;
     const fileBuffer = req.file.buffer;
     const fileName = id + ".enc";
-    const size = req.file.size
+    const size = req.file.size;
+
+    // Validating fields
+    const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!UUID.test(id)) return res.status(400).json({ ok: false });
+    const validAuthHash = /^[0-9a-f]{64}$/i;
+    if (!validAuthHash.test(String(authHash))) return res.status(400).json({ ok: false });
 
     // Save file here
     const filePath = path.resolve(__dirname, '../storage', `${fileName}`);
@@ -43,7 +49,6 @@ app.post('/upload', upload.single('file'), (req, res) => {
         if (err) {
             console.log(err);
         } else {
-            console.log("file write success");
             update_db(id, authHash, fileName, size)
         }
     })
@@ -52,14 +57,11 @@ app.post('/upload', upload.single('file'), (req, res) => {
 });
 
 app.post('/download', (req, res) => {
-    console.log("download request recieved")
     const id = req.body.id;
     const authHash = req.body.authHash;
     
     row = find.get(id);
-    console.log(row);
-    console.log("row.authhash: ", row.auth_hash);
-    console.log("authhash: ", authHash);
+
     if (!row || row.auth_hash !== authHash) {
         return res.status(404).json({ ok: false });
     }
@@ -69,8 +71,6 @@ app.post('/download', (req, res) => {
 })
 
 async function update_db(id, authHash, fileName, size) {
-    console.log("adding to db");
-
     insert.run(id, authHash, fileName, size);
 }
 
