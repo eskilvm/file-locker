@@ -5,6 +5,7 @@ document.getElementById("fetch_button").addEventListener("click", fetch_file);
 let input_files = document.getElementById("input_files");
 let password = document.getElementById("password");
 let locker_id = document.getElementById("locker_id");
+let upload_error = document.getElementById("upload_error");
 let id_input = document.getElementById("id_input");
 let password_input = document.getElementById("password_input");
 let download_area = document.getElementById("download_area");
@@ -14,21 +15,17 @@ function submit_files()
     const files = input_files.files;
     if (files.length === 0)
     {
-        console.log("No files submitted");
+        upload_error.innerText="No files submitted";
         return;
     }
 
-    /*
-    for (const file of files)
+    if (!password.value)
     {
-        console.log(file.name);
-    }
-    */
-
-    if (!password)
-    {
+        upload_error.innerText="Password is requried to upload";
         return;
     }
+
+    upload_error.innerText="";
 
     let uuid = crypto.randomUUID();
     const worker = new Worker('crypto_worker.js');
@@ -155,4 +152,5 @@ function save_file(data)
 
     download_area.innerHTML="";
     download_area.appendChild(a);
+    download_area.appendChild(del_button);
 }
