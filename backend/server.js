@@ -5,7 +5,8 @@ const fs = require('node:fs');
 const Database = require('better-sqlite3');
 const multer = require('multer'); // For handling file transfer
 
-const upload = multer({ storage: multer.memoryStorage() });
+const maxFileSize = 101 * 1024 * 1024;
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: maxFileSize} });
 const app = express();
 
 app.use(express.static(path.join(__dirname, '../frontend')));

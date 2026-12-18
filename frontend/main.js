@@ -11,6 +11,8 @@ let password_input = document.getElementById("password_input");
 let download_area = document.getElementById("download_area");
 let download_error = document.getElementById("download_error");
 
+const maxFileSize = 101 * 1024 * 1024;
+
 function submit_files()
 {
     const files = input_files.files;
@@ -29,6 +31,12 @@ function submit_files()
     if (password.value.length < 8)
     {
         upload_error.innerText = "Password should be 8 characters or more";
+        return;
+    }
+
+    if (files[0].size > maxFileSize)
+    {
+        upload_error.innerText = `Max file size is ${maxFileSize}mb`;
         return;
     }
 
