@@ -90,6 +90,12 @@ async function hash_auth_key(auth_key)
 
 function fetch_file()
 {
+    if (!password.value || !id.value)
+    {
+        download_error.innerText = "Fetching failed. Ensure that ID and password are correct";
+        return;
+    }
+
     const worker = new Worker('crypto_worker.js');
     worker.onmessage = (e) => 
     {
