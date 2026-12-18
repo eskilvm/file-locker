@@ -9,6 +9,7 @@ let upload_error = document.getElementById("upload_error");
 let id_input = document.getElementById("id_input");
 let password_input = document.getElementById("password_input");
 let download_area = document.getElementById("download_area");
+let download_error = document.getElementById("download_error");
 
 function submit_files()
 {
@@ -112,14 +113,12 @@ async function download_file(keys, id)
 
     if (!response.ok)
     {
+        download_error.innerText = "Fetching failed. Ensure that ID and password are correct";
         console.log("Download failed", response.status);
         return;
     }
-    console.log("download success");
 
     const encrypted = new Uint8Array(await response.arrayBuffer());
-
-    console.log(Array.from(keys.encKey).map(b => b.toString(16).padStart(2, '0')).join(''));
 
     const worker = new Worker('crypto_worker.js');
     worker.onmessage = (e) => 
@@ -134,9 +133,11 @@ function save_file(data)
 {
     if (data.ret !== 0)
     {
-        console.log("Decryption failed");
+        download_error.innerText = "Fetching failed. Ensure that ID and password are correct";
         return;
     }
+
+    download_error.innerText = "";
 
     const combined = data.result;
     const view = new DataView(combined.buffer, combined.byteOffset, combined.byteLength);

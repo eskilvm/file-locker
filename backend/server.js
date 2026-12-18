@@ -60,9 +60,8 @@ app.post('/download', (req, res) => {
     console.log(row);
     console.log("row.authhash: ", row.auth_hash);
     console.log("authhash: ", authHash);
-    if (row.auth_hash !== authHash) {
-        console.log("Invalid query");
-        return;
+    if (!row || row.auth_hash !== authHash) {
+        return res.status(404).json({ ok: false });
     }
 
     res.sendFile(path.join(__dirname, '../storage/', `${id}.enc`));7
