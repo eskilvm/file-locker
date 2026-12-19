@@ -48,9 +48,6 @@ const insert = db.prepare('INSERT INTO files (id, auth_hash, file_name, size) VA
 const find = db.prepare('SELECT auth_hash FROM files WHERE id = ?')
 
 app.post('/upload', upload.single('file'), (req, res) => {
-    console.log("file recieved");
-    logger.info('File recieved');
-
     const id = req.body.id;
     const authHash = req.body.authHash;
     const fileBuffer = req.file.buffer;
@@ -59,16 +56,24 @@ app.post('/upload', upload.single('file'), (req, res) => {
 
     // Validating fields
     const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    if (!UUID.test(id)) return res.status(400).json({ ok: false });
+    if (!UUID.test(id)) {
+        logger.warn(`Upload failed with invalid UUID`, { ip: req.ip});
+        return res.status(400).json({ ok: false });
+    }
+            
     const validAuthHash = /^[0-9a-f]{64}$/i;
-    if (!validAuthHash.test(String(authHash))) return res.status(400).json({ ok: false });
+    if (!validAuthHash.test(String(authHash))) {
+        logger.warn('Upload rejected: invalid auth hash', { ip: req.ip });
+        return res.status(400).json({ ok: false });
+    }
 
     // Save file here
     const filePath = path.resolve(__dirname, '../storage', `${fileName}`);
     fs.writeFile(filePath, fileBuffer, err => {
         if (err) {
-            console.log(err);
+            logger.error('File upload failed', { error: err.message, stack: err.stack });
         } else {
+            logger.info('File uploaded', { id: id.slice(0, 8), size, ip: req.ip });
             update_db(id, authHash, fileName, size)
         }
     })
@@ -80,13 +85,15 @@ app.post('/download', (req, res) => {
     const id = req.body.id;
     const authHash = req.body.authHash;
     
-    row = find.get(id);
+    const row = find.get(id);
 
     if (!row || row.auth_hash !== authHash) {
+        logger.warn('Download denied', { id: id.slice(0, 8), ip: req.ip });
         return res.status(404).json({ ok: false });
     }
 
-    res.sendFile(path.join(__dirname, '../storage/', `${id}.enc`));7
+    res.sendFile(path.join(__dirname, '../storage/', `${id}.enc`));
+    logger.info('File downloaded', { id: id.slice(0, 8), ip: req.ip });
     return;
 })
 
@@ -96,10 +103,10 @@ async function update_db(id, authHash, fileName, size) {
 
 // Server setup
 const port = 3000;
-app.listen(port, () =>{
-    console.log(`Server is running on port ${3000}`);
+const server = app.listen(port, () => {
+    logger.info(`Starting server at port ${port}`);
 });
 
-app.on('error', (err) => console.error('server error:', err));
-app.on('close', () => console.log('server closed'));
-process.on('exit', (code) => console.log('exit code:', code));
+server.on('error', (err) => logger.error('server error', { error: err.message }));
+server.on('close', () => logger.info('server closed'));
+process.on('exit', (code) => logger.info(`exit code: ${code}`));
