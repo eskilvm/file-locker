@@ -47,7 +47,7 @@ function submit_files()
     worker.onmessage = (e) => encrypt_files(e.data, files, uuid);
     worker.postMessage({ type:'keygen', password: password.value, id: uuid});
 
-    locker_id.innerText = `Your locker ID: ${uuid}`;
+    locker_id.innerText = uuid;
 }
 
 async function encrypt_files(data, file, id)
