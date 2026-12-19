@@ -104,7 +104,10 @@ async function hash_auth_key(auth_key)
 
 function fetch_file()
 {
-    if (!password.value || !id_input.value)
+    download_error.innerText = "";
+    download_area.innerHTML = "";
+
+    if (!password_input.value || !id_input.value)
     {
         download_error.innerText = "Fetching failed. Ensure that ID and password are correct";
         return;

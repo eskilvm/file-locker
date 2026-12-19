@@ -5,11 +5,20 @@ const fs = require('node:fs');
 const Database = require('better-sqlite3');
 const multer = require('multer'); // For handling file transfer
 const { rateLimit } = require('express-rate-limit');
+const winston = require('winston'); // For logging
 
 const maxFileSize = 101 * 1024 * 1024;
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: maxFileSize} });
 const app = express();
 
+const logger = winston.createLogger({
+    level: 'info',
+    format: winston.format.combine(winston.format.timestamp(), winston.format.json()),
+    transports: [
+        new winston.transports.Console(),
+        new winston.transports.File({ filename: path.join(__dirname, '../backend/log.log') })
+    ]
+});
 
 const limiter = rateLimit({
     windowMs: 60 * 1000, // 1 minute window
@@ -40,6 +49,7 @@ const find = db.prepare('SELECT auth_hash FROM files WHERE id = ?')
 
 app.post('/upload', upload.single('file'), (req, res) => {
     console.log("file recieved");
+    logger.info('File recieved');
 
     const id = req.body.id;
     const authHash = req.body.authHash;
