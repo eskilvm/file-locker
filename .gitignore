@@ -2,6 +2,7 @@ emsdk/
 libsodium/
 node_modules
 storage/
+data/
 .env
 *.db
 *.log

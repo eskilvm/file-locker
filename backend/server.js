@@ -31,8 +31,10 @@ app.use(cors());
 app.use(express.json());
 app.use(['/upload', '/download'], limiter);
 
-// Database setup
-const db = new Database(path.join(__dirname, 'data.db'));
+// Database/ storage setup
+fs.mkdirSync(path.join(__dirname, '../data'), { recursive: true });
+fs.mkdirSync(path.join(__dirname, '../storage'), { recursive: true });
+const db = new Database(path.join(__dirname, '../data/data.db'));
 const query = `
     CREATE TABLE IF NOT EXISTS files (
         id TEXT PRIMARY KEY,
